@@ -172,9 +172,39 @@
     document.getElementById(id).textContent = text;
   }
 
+  // Wetterlage für den Farbverlauf der Hauptkarte (Klassen lage-… in css/app.css)
+  function wetterlage(code, istTag) {
+    if (code >= 95) return "gewitter";
+    if (!istTag) return "nacht";
+    if (code <= 2) return "sonnig";
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "schnee";
+    if (code >= 51) return "regen";
+    return "bewoelkt";
+  }
+
+  // Temperatur → Farbe von Blau (kalt) über Grün nach Orange und Rot (heiß); nur schmückend
+  var TEMP_FARBEN = [[-10, [37, 99, 196]], [0, [43, 140, 210]], [10, [38, 150, 120]], [20, [232, 137, 28]], [30, [214, 69, 40]]];
+  function tempFarbe(t) {
+    var stufen = TEMP_FARBEN;
+    if (t <= stufen[0][0]) return farbeText(stufen[0][1]);
+    for (var i = 1; i < stufen.length; i++) {
+      if (t <= stufen[i][0]) {
+        var a = stufen[i - 1], b = stufen[i];
+        var anteil = (t - a[0]) / (b[0] - a[0]);
+        return farbeText(a[1].map(function (wert, k) { return wert + (b[1][k] - wert) * anteil; }));
+      }
+    }
+    return farbeText(stufen[stufen.length - 1][1]);
+  }
+
+  function farbeText(rgb) {
+    return "rgb(" + rgb.map(Math.round).join(",") + ")";
+  }
+
   function zeigeAktuell(daten) {
     var c = daten.current;
     var e = daten.current_units || {};
+    document.querySelector(".aktuell-karte").className = "karte aktuell-karte lage-" + wetterlage(c.weather_code, c.is_day === 1);
     setzeText("aktuell-zustand", wetterText(c.weather_code, c.is_day === 1));
     document.getElementById("aktuell-symbol").src = symbolDatei(c.weather_code, c.is_day === 1);
     setzeText("aktuell-temperatur", zahl(c.temperature_2m) + " " + (e.temperature_2m || "°C"));
@@ -204,14 +234,27 @@
   // Waagrechter Balken als SVG (ohne style-Attribute, passend zur Content-Security-Policy).
   // anfang und breite in Prozent (0–100); rein schmückend, die Zahl steht daneben.
   var SVG_NS = "http://www.w3.org/2000/svg";
-  function balken(klasse, fuellKlasse, anfang, breite) {
+  // farben (optional): [Farbe links, Farbe rechts] als Verlauf über den gefüllten Teil
+  var verlaufNummer = 0;
+  function balken(klasse, fuellKlasse, anfang, breite, farben) {
     var svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("class", klasse);
     svg.setAttribute("viewBox", "0 0 100 6");
     svg.setAttribute("preserveAspectRatio", "none");
     svg.setAttribute("aria-hidden", "true");
     svg.setAttribute("focusable", "false");
-    [["balken-grund", 0, 100], [fuellKlasse, anfang, breite]].forEach(function (teil) {
+    var fuellung = null;
+    if (farben) {
+      var id = "verlauf-" + (++verlaufNummer);
+      var verlauf = svgElement("linearGradient", { id: id, gradientUnits: "userSpaceOnUse", x1: anfang, y1: 0, x2: anfang + breite, y2: 0 });
+      verlauf.appendChild(svgElement("stop", { offset: 0, "stop-color": farben[0] }));
+      verlauf.appendChild(svgElement("stop", { offset: 1, "stop-color": farben[1] }));
+      var defs = svgElement("defs", {});
+      defs.appendChild(verlauf);
+      svg.appendChild(defs);
+      fuellung = "url(#" + id + ")";
+    }
+    [["balken-grund", 0, 100], [fuellKlasse, anfang, breite]].forEach(function (teil, i) {
       var rechteck = document.createElementNS(SVG_NS, "rect");
       rechteck.setAttribute("class", teil[0]);
       rechteck.setAttribute("x", teil[1]);
@@ -219,6 +262,7 @@
       rechteck.setAttribute("width", teil[2]);
       rechteck.setAttribute("height", 6);
       rechteck.setAttribute("rx", 3);
+      if (i === 1 && fuellung) rechteck.setAttribute("fill", fuellung);
       svg.appendChild(rechteck);
     });
     return svg;
@@ -266,9 +310,20 @@
       focusable: "false"
     });
 
+    // Senkrechter Farbverlauf: oben die Farbe der höchsten, unten die der tiefsten Temperatur
+    var defs = svgElement("defs", {});
+    [["kurve-farbe", 1], ["kurve-farbe-hell", 0.18]].forEach(function (teil) {
+      var verlauf = svgElement("linearGradient", { id: teil[0], gradientUnits: "userSpaceOnUse", x1: 0, y1: y(hoch), x2: 0, y2: y(tief) });
+      verlauf.appendChild(svgElement("stop", { offset: 0, "stop-color": tempFarbe(hoch), "stop-opacity": teil[1] }));
+      verlauf.appendChild(svgElement("stop", { offset: 1, "stop-color": tempFarbe(tief), "stop-opacity": teil[1] }));
+      defs.appendChild(verlauf);
+    });
+    svg.appendChild(defs);
+
     var punkte = werte.map(function (t, i) { return x(i) + "," + y(t).toFixed(1); });
     svg.appendChild(svgElement("polygon", {
       "class": "kurve-flaeche",
+      fill: "url(#kurve-farbe-hell)",
       points: x(0) + "," + KURVE_HOEHE + " " + punkte.join(" ") + " " + x(werte.length - 1) + "," + KURVE_HOEHE
     }));
 
@@ -281,9 +336,9 @@
       svg.appendChild(beschriftung);
     }
 
-    svg.appendChild(svgElement("polyline", { "class": "kurve-linie", points: punkte.join(" ") }));
+    svg.appendChild(svgElement("polyline", { "class": "kurve-linie", stroke: "url(#kurve-farbe)", points: punkte.join(" ") }));
     werte.forEach(function (t, i) {
-      svg.appendChild(svgElement("circle", { "class": "kurve-punkt", cx: x(i), cy: y(t).toFixed(1), r: 3 }));
+      svg.appendChild(svgElement("circle", { "class": "kurve-punkt", fill: tempFarbe(t), cx: x(i), cy: y(t).toFixed(1), r: 3 }));
     });
 
     band.insertBefore(svg, band.firstChild);
@@ -432,7 +487,7 @@
       var anfang = (tief - wocheTief) / bereich * 100;
       var breite = Math.max((hoch - tief) / bereich * 100, 3);
       temp.appendChild(tiefText);
-      temp.appendChild(balken("spanne", "balken-spanne", Math.min(anfang, 97), breite));
+      temp.appendChild(balken("spanne", "balken-spanne", Math.min(anfang, 97), breite, [tempFarbe(tief), tempFarbe(hoch)]));
       temp.appendChild(hochText);
       eintrag.appendChild(temp);
 
