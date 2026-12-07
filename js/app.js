@@ -897,6 +897,123 @@
     markeZeigen();
   }
 
+  /* ---------- 9. Wetter weltweit: Städte auf der Karte ---------- */
+
+  // [Name, Land, Breite, Länge]. Auswahl so, dass sich die Etiketten nicht überlappen;
+  // die Ländernamen in images/weltkarte.svg sind darauf abgestimmt.
+  var STAEDTE = [
+    ["Anchorage", "Vereinigte Staaten", 61.22, -149.9],
+    ["Honolulu", "Vereinigte Staaten", 21.31, -157.86],
+    ["Los Angeles", "Vereinigte Staaten", 34.05, -118.24],
+    ["Mexiko-Stadt", "Mexiko", 19.43, -99.13],
+    ["New York", "Vereinigte Staaten", 40.71, -74.01],
+    ["Bogotá", "Kolumbien", 4.71, -74.07],
+    ["Lima", "Peru", -12.05, -77.04],
+    ["São Paulo", "Brasilien", -23.55, -46.63],
+    ["Buenos Aires", "Argentinien", -34.6, -58.38],
+    ["Reykjavík", "Island", 64.15, -21.94],
+    ["London", "Vereinigtes Königreich", 51.51, -0.13],
+    ["Moskau", "Russland", 55.76, 37.62],
+    ["Madrid", "Spanien", 40.42, -3.7],
+    ["Kairo", "Ägypten", 30.04, 31.24],
+    ["Lagos", "Nigeria", 6.52, 3.38],
+    ["Nairobi", "Kenia", -1.29, 36.82],
+    ["Kapstadt", "Südafrika", -33.92, 18.42],
+    ["Delhi", "Indien", 28.61, 77.21],
+    ["Peking", "China", 39.9, 116.4],
+    ["Tokio", "Japan", 35.68, 139.69],
+    ["Bangkok", "Thailand", 13.76, 100.5],
+    ["Singapur", "Singapur", 1.35, 103.82],
+    ["Perth", "Australien", -31.95, 115.86],
+    ["Sydney", "Australien", -33.87, 151.21]
+  ];
+
+  // Farbe des Etiketts nach Temperatur (dunkle Schrift, Kontrast mindestens 4,5 : 1)
+  function temperaturKlasse(t) {
+    if (t <= 5) return "temp-kalt";
+    if (t <= 17) return "temp-mild";
+    if (t <= 27) return "temp-warm";
+    return "temp-heiss";
+  }
+
+  function stadtWaehlen(stadt) {
+    ortWaehlen({ name: stadt[0], country: stadt[1], latitude: stadt[2], longitude: stadt[3] });
+  }
+
+  // Kompaktes Etikett „Symbol 12°“ mittig auf dem Ort; der Stadtname steht im Tooltip und in der Liste
+  function zeichneStadt(gruppe, stadt, c) {
+    var lat = stadt[2], lon = stadt[3];
+    var tag = c.is_day === 1;
+    var temp = Math.round(c.temperature_2m);
+    var g = svgElement("g", { "class": "stadt " + temperaturKlasse(temp) });
+
+    var tooltip = svgElement("title", {});
+    tooltip.textContent = stadt[0] + ": " + zahl(temp) + " °C, " + wetterText(c.weather_code, tag);
+    var etikett = svgElement("rect", { "class": "stadt-etikett", y: -lat - 5, height: 10, rx: 2 });
+    var symbol = svgElement("image", { href: symbolDatei(c.weather_code, tag), y: -lat - 4, width: 8, height: 8 });
+    var text = svgElement("text", { "class": "stadt-text", y: -lat + 2.3 });
+    text.textContent = zahl(temp) + "°";
+    g.appendChild(tooltip);
+    g.appendChild(etikett);
+    g.appendChild(symbol);
+    g.appendChild(text);
+    gruppe.appendChild(g);
+
+    // Breite erst nach dem Einfügen messbar
+    var breite = 1.5 + 8 + 1 + text.getComputedTextLength() + 2;
+    var x0 = lon - breite / 2;
+    etikett.setAttribute("x", x0);
+    etikett.setAttribute("width", breite);
+    symbol.setAttribute("x", x0 + 1.5);
+    text.setAttribute("x", x0 + 1.5 + 8 + 1);
+
+    g.addEventListener("click", function (ereignis) {
+      ereignis.stopPropagation(); // nicht zusätzlich die Markierung setzen
+      stadtWaehlen(stadt);
+    });
+  }
+
+  function zeigeStaedte(antworten) {
+    var gruppe = document.getElementById("staedte-karte");
+    var liste = document.getElementById("staedteliste");
+    gruppe.textContent = "";
+    liste.textContent = "";
+    STAEDTE.forEach(function (stadt, i) {
+      var c = antworten[i] && antworten[i].current;
+      if (!c) return;
+      zeichneStadt(gruppe, stadt, c);
+      var knopf = element("button", "knopf-rahmen stadt-knopf",
+        stadt[0] + ": " + zahl(c.temperature_2m) + " °C, " + wetterText(c.weather_code, c.is_day === 1));
+      knopf.type = "button";
+      knopf.addEventListener("click", function () { stadtWaehlen(stadt); });
+      var eintrag = element("li");
+      eintrag.appendChild(knopf);
+      liste.appendChild(eintrag);
+    });
+    document.getElementById("staedte-bereich").hidden = false;
+  }
+
+  function ladeStaedte() {
+    var status = document.getElementById("staedtestatus");
+    status.textContent = "Wetter der Städte wird geladen …";
+    // Eine Abfrage für alle Städte (Open-Meteo zählt sie als mehrere Abruf-Einheiten)
+    var url = FORECAST_URL +
+      "?latitude=" + STAEDTE.map(function (s) { return s[2]; }).join(",") +
+      "&longitude=" + STAEDTE.map(function (s) { return s[3]; }).join(",") +
+      "&current=temperature_2m,weather_code,is_day&timezone=auto";
+    holeJson(url)
+      .then(function (daten) {
+        if (!Array.isArray(daten) || daten.length !== STAEDTE.length) throw new AbrufFehler("api");
+        status.textContent = "";
+        zeigeStaedte(daten);
+      })
+      .catch(function (fehler) {
+        status.textContent = "Städtewetter: " + fehlertext(fehler);
+      });
+  }
+
+  if (weltkarte) ladeStaedte();
+
   formular.addEventListener("submit", function (ereignis) {
     ereignis.preventDefault();
     var name = suchfeld.value.trim();

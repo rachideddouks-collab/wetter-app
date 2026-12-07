@@ -212,6 +212,60 @@ button {
   margin-top: 4px;
 }
 
+/* Städte auf der Karte: Größen in Karteneinheiten (6,5 Einheiten ≥ 14 px, da Karte ≥ 800 px breit) */
+.stadt {
+  cursor: pointer;
+}
+
+.stadt-text {
+  font-size: 6.5px;
+  font-weight: 600;
+  fill: #1a1a1a;
+}
+
+.stadt-etikett {
+  stroke: #12355b;
+  stroke-width: 0.4;
+}
+
+.stadt:hover .stadt-etikett {
+  stroke-width: 1;
+}
+
+
+/* Temperaturfarben: kalt bis heiß (helle Töne, dunkle Schrift) */
+.temp-kalt .stadt-etikett { fill: #b9d4f5; }
+.temp-mild .stadt-etikett { fill: #c3e6c3; }
+.temp-warm .stadt-etikett { fill: #ffd39a; }
+.temp-heiss .stadt-etikett { fill: #f7a8a0; }
+
+.staedte-bereich {
+  margin-top: 8px;
+}
+
+.staedte-bereich summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #0b5cad;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.staedteliste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16em, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.stadt-knopf {
+  width: 100%;
+  text-align: left;
+}
+
 /* ---------- Favoriten ---------- */
 
 .ort-zeile {

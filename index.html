@@ -52,11 +52,17 @@
           <svg class="weltkarte-svg" viewBox="-180 -90 360 180" aria-hidden="true" focusable="false">
             <rect class="weltkarte-meer" x="-180" y="-90" width="360" height="180"/>
             <use class="weltkarte-land" href="images/weltkarte.svg#karte"/>
+            <g id="staedte-karte" class="staedte-karte"></g>
             <circle id="karte-marke" class="karte-marke" cx="10" cy="-50" r="3"/>
           </svg>
         </div>
       </div>
       <p id="karte-koordinaten" class="leise" aria-live="polite"></p>
+      <p id="staedtestatus" class="status" role="status"></p>
+      <details id="staedte-bereich" class="staedte-bereich" hidden>
+        <summary>Alle Städte als Liste</summary>
+        <ul id="staedteliste" class="staedteliste"></ul>
+      </details>
     </section>
 
     <section id="ortsbereich" class="ortsbereich" aria-labelledby="ort-titel" hidden>
