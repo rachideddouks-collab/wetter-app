@@ -1,5 +1,5 @@
 /* Wetter-App – Gestaltung
-   Farben: Nachtblau #12355B (Kopf, Linien der Symbole), Akzent #0B5CAD (Knöpfe, Links, Fokus),
+   Inhaltsbreite 1100 px. Farben: Nachtblau #12355B (Kopf, Linien der Symbole), Akzent #0B5CAD (Knöpfe, Links, Fokus),
    Hintergrund #F4F7FA, Karten #FFFFFF, Linie #D5DBE3, Text #1A1A1A, Text leise #4A5568,
    Regen #1F6FC5. Schriftgrößen nur 14, 16, 20, 28, 56 px. */
 
@@ -64,7 +64,7 @@ img {
 }
 
 .rahmen {
-  max-width: 800px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 0 16px;
 }
@@ -168,25 +168,21 @@ button {
 
 /* ---------- Weltkarte ---------- */
 
-.weltkarte-bereich summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 20px;
-  font-weight: 700;
-  color: #12355b;
-  cursor: pointer;
+.weltkarte-bereich h2 {
+  margin-bottom: 4px;
 }
 
-.weltkarte-bereich[open] summary {
-  margin-bottom: 8px;
-}
-
-.weltkarte {
+/* Auf schmalen Bildschirmen scrollt nur die Karte seitlich, nicht die Seite */
+.kartenrahmen {
   margin-top: 8px;
+  overflow-x: auto;
   border: 1px solid #d5dbe3;
   border-radius: 4px;
-  overflow: hidden;
+}
+
+/* Mindestens 800 px breit: Namen in der Karte bleiben so mindestens 14 px groß (6,5 Einheiten × 2,2 px) */
+.weltkarte {
+  min-width: 800px;
 }
 
 .weltkarte-svg {
@@ -202,7 +198,7 @@ button {
 
 .weltkarte-land {
   fill: #e1e6ec;
-  stroke: #12355b;
+  stroke: #8a97a6;
   stroke-width: 0.75;
 }
 

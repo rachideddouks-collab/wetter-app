@@ -838,8 +838,9 @@
     var karteSvg = weltkarte.querySelector("svg");
     var marke = document.getElementById("karte-marke");
     var karteKoordinaten = document.getElementById("karte-koordinaten");
-    // Sichtbarer Ausschnitt laut viewBox: 85° N bis 60° S
-    var KARTE_NORD = 85, KARTE_SUED = -60;
+    var kartenrahmen = document.getElementById("kartenrahmen");
+    // Ganze Welt laut viewBox: 90° N bis 90° S
+    var KARTE_NORD = 90, KARTE_SUED = -90;
     var markeLat = 50, markeLon = 10;
 
     function setzeMarke(lat, lon) {
@@ -849,6 +850,16 @@
       marke.setAttribute("cx", markeLon);
       marke.setAttribute("cy", -markeLat);
       karteKoordinaten.textContent = "Markierung: " + koordinatenText(markeLat, markeLon);
+    }
+
+    // Auf schmalen Bildschirmen die Karte so scrollen, dass die Markierung sichtbar bleibt
+    function markeZeigen() {
+      var breite = karteSvg.getBoundingClientRect().width;
+      var x = (markeLon + 180) / 360 * breite;
+      var sicht = kartenrahmen.clientWidth;
+      if (x < kartenrahmen.scrollLeft + 40 || x > kartenrahmen.scrollLeft + sicht - 40) {
+        kartenrahmen.scrollLeft = x - sicht / 2;
+      }
     }
 
     function punktWaehlen() {
@@ -875,6 +886,7 @@
         ereignis.preventDefault(); // Seite nicht scrollen
         var schritt = ereignis.shiftKey ? 1 : 5;
         setzeMarke(markeLat + richtung[0] * schritt, markeLon + richtung[1] * schritt);
+        markeZeigen();
       } else if (ereignis.key === "Enter") {
         ereignis.preventDefault();
         punktWaehlen();
@@ -882,6 +894,7 @@
     });
 
     setzeMarke(markeLat, markeLon);
+    markeZeigen();
   }
 
   formular.addEventListener("submit", function (ereignis) {

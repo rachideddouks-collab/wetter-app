@@ -44,18 +44,20 @@
       <p id="starthinweis" class="starthinweis">Suchen Sie einen Ort, um das Wetter zu sehen.</p>
     </section>
 
-    <details class="karte weltkarte-bereich">
-      <summary>Ort auf der Weltkarte wählen</summary>
-      <p class="leise">Klicken Sie auf einen Punkt. Per Tastatur: Pfeiltasten verschieben die Markierung um 5° (mit Umschalt um 1°), Enter lädt das Wetter.</p>
-      <div id="weltkarte" class="weltkarte" tabindex="0" role="group" aria-label="Weltkarte" aria-describedby="karte-koordinaten">
-        <svg class="weltkarte-svg" viewBox="-180 -85 360 145" aria-hidden="true" focusable="false">
-          <rect class="weltkarte-meer" x="-180" y="-85" width="360" height="145"/>
-          <use class="weltkarte-land" href="images/weltkarte.svg#land"/>
-          <circle id="karte-marke" class="karte-marke" cx="10" cy="-50" r="3.5"/>
-        </svg>
+    <section class="karte weltkarte-bereich" aria-labelledby="weltkarte-titel">
+      <h2 id="weltkarte-titel">Weltkarte</h2>
+      <p class="leise">Klicken Sie auf einen Punkt, um dort das Wetter zu sehen. Per Tastatur: Pfeiltasten verschieben die Markierung um 5° (mit Umschalt um 1°), Enter lädt das Wetter.</p>
+      <div id="kartenrahmen" class="kartenrahmen">
+        <div id="weltkarte" class="weltkarte" tabindex="0" role="group" aria-label="Weltkarte" aria-describedby="karte-koordinaten">
+          <svg class="weltkarte-svg" viewBox="-180 -90 360 180" aria-hidden="true" focusable="false">
+            <rect class="weltkarte-meer" x="-180" y="-90" width="360" height="180"/>
+            <use class="weltkarte-land" href="images/weltkarte.svg#karte"/>
+            <circle id="karte-marke" class="karte-marke" cx="10" cy="-50" r="3"/>
+          </svg>
+        </div>
       </div>
       <p id="karte-koordinaten" class="leise" aria-live="polite"></p>
-    </details>
+    </section>
 
     <section id="ortsbereich" class="ortsbereich" aria-labelledby="ort-titel" hidden>
       <div class="karte aktuell-karte">
@@ -134,7 +136,7 @@
       <a href="https://open-meteo.com/">Wetterdaten: Open-Meteo.com</a>,
       Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>.
       Ortssuche auf Basis von <a href="https://www.geonames.org/">GeoNames</a>.
-      Weltkarte: <a href="https://www.naturalearthdata.com/">Natural Earth</a> (gemeinfrei, vereinfacht).
+      Weltkarte mit Ländergrenzen: <a href="https://www.naturalearthdata.com/">Natural Earth</a> (gemeinfrei, vereinfacht).
       Daten gerundet und zusammengefasst dargestellt.
     </p>
     <p>
