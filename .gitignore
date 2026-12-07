@@ -1,0 +1,13 @@
+# Geheime und lokale Dateien nie ins Repository
+.env
+.env.*
+*.key
+*.pem
+credentials*
+.claude/settings.local.json
+
+# System- und Editor-Dateien
+.DS_Store
+Thumbs.db
+.vscode/
+node_modules/

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://air-quality-api.open-meteo.com; img-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title>Wetter-App</title>
+  <link rel="icon" href="images/sonne-wolke.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="kopf">
+    <div class="rahmen">
+      <h1>Wetter-App</h1>
+    </div>
+  </header>
+
+  <main class="rahmen inhalt">
+    <section class="karte suche" aria-labelledby="suche-titel">
+      <h2 id="suche-titel">Ort suchen</h2>
+      <form id="suchformular" class="suchformular" novalidate>
+        <label for="suchfeld">Ort (mindestens 2 Zeichen)</label>
+        <div class="suchzeile">
+          <input id="suchfeld" name="ort" type="search" autocomplete="off" minlength="2" maxlength="100" required>
+          <button type="submit" class="knopf-haupt">Suchen</button>
+        </div>
+      </form>
+      <div class="standort">
+        <button type="button" id="standort-knopf" class="knopf-rahmen knopf-standort" hidden>
+          <img src="images/standort.svg" alt="" width="20" height="20">
+          Mein Standort
+        </button>
+        <p id="standortstatus" class="status" role="status"></p>
+        <button type="button" id="standort-erneut" class="knopf-rahmen" hidden>Erneut versuchen</button>
+      </div>
+      <div id="favoriten" class="favoriten" hidden>
+        <h3 id="favoriten-titel">Ihre Orte</h3>
+        <ul id="favoritenliste" class="favoritenliste" aria-labelledby="favoriten-titel"></ul>
+      </div>
+      <p id="suchstatus" class="status" role="status"></p>
+      <ul id="trefferliste" class="trefferliste" aria-label="Gefundene Orte" hidden></ul>
+      <p id="starthinweis" class="starthinweis">Suchen Sie einen Ort, um das Wetter zu sehen.</p>
+    </section>
+
+    <section id="ortsbereich" class="ortsbereich" aria-labelledby="ort-titel" hidden>
+      <div class="karte aktuell-karte">
+        <div class="ort-zeile">
+          <h2 id="ort-titel" class="ort-titel" tabindex="-1"></h2>
+          <button type="button" id="merken" class="knopf-rahmen" aria-pressed="false">☆ Merken</button>
+        </div>
+        <p id="ort-koordinaten" class="leise" hidden></p>
+        <p id="merkstatus" class="status" role="status"></p>
+        <p id="wetterstatus" class="status" role="status"></p>
+
+        <div id="aktuell" class="aktuell" hidden>
+          <h3 class="unsichtbar">Aktuelles Wetter</h3>
+          <div class="aktuell-kopf">
+            <img id="aktuell-symbol" class="aktuell-symbol" src="images/wolke.svg" alt="" width="96" height="96">
+            <div>
+              <p id="aktuell-temperatur" class="temperatur"></p>
+              <p id="aktuell-zustand" class="zustand"></p>
+            </div>
+          </div>
+          <dl class="messwerte">
+            <div><dt>Gefühlt</dt><dd id="aktuell-gefuehlt"></dd></div>
+            <div><dt>Luftfeuchtigkeit</dt><dd id="aktuell-feuchte"></dd></div>
+            <div><dt>Wind</dt><dd id="aktuell-wind"></dd></div>
+          </dl>
+          <p id="aktuell-stand" class="leise"></p>
+        </div>
+      </div>
+
+      <div id="kleidung" class="karte kleidung" hidden>
+        <h3>Was anziehen?</h3>
+        <ul id="kleidung-liste" class="kleidungsliste"></ul>
+        <p class="leise">Faustregeln aus gefühlter Temperatur, Regenrisiko, Wind und UV-Index.</p>
+      </div>
+
+      <div id="luft" class="karte luft" hidden>
+        <h3>Luft und Pollen</h3>
+        <p id="luftstatus" class="status" role="status"></p>
+        <div id="luft-inhalt" hidden>
+          <p class="leise">Europäischer Luftqualitätsindex (EAQI)</p>
+          <div class="luft-kopf">
+            <p id="luft-index" class="luft-index"></p>
+            <p id="luft-stufe" class="zustand"></p>
+          </div>
+          <div id="luft-skala" class="luft-skala"></div>
+          <dl class="messwerte">
+            <div><dt>Feinstaub PM2,5</dt><dd id="luft-pm25"></dd></div>
+            <div><dt>Feinstaub PM10</dt><dd id="luft-pm10"></dd></div>
+            <div><dt>Stickstoffdioxid</dt><dd id="luft-no2"></dd></div>
+            <div><dt>Ozon</dt><dd id="luft-o3"></dd></div>
+          </dl>
+          <h4 class="pollen-titel">Pollen</h4>
+          <ul id="pollen-liste" class="pollenliste" hidden></ul>
+          <p id="pollen-hinweis"></p>
+          <p class="leise">Pollen-Einstufung als Faustregel: 1–10 gering, 11–50 mittel, über 50 stark (Körner pro m³).</p>
+        </div>
+      </div>
+
+      <div id="stunden" class="karte stunden" hidden>
+        <h3 id="stunden-titel">Nächste 24 Stunden</h3>
+        <div class="stundenband" role="region" aria-labelledby="stunden-titel" tabindex="0">
+          <ol id="stunden-liste" class="stundenliste"></ol>
+        </div>
+        <p class="leise">Balken und Prozentzahl: Regenrisiko (Wahrscheinlichkeit für Niederschlag).</p>
+      </div>
+
+      <div id="tage" class="karte tage" hidden>
+        <h3>7 Tage</h3>
+        <ul id="tage-liste" class="tageliste"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rahmen fuss">
+    <p>
+      <a href="https://open-meteo.com/">Wetterdaten: Open-Meteo.com</a>,
+      Lizenz <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>.
+      Ortssuche auf Basis von <a href="https://www.geonames.org/">GeoNames</a>.
+      Daten gerundet und zusammengefasst dargestellt.
+    </p>
+    <p>
+      Luftqualität und Pollen: CAMS European air quality forecasts, ENSEMBLE data. Copernicus Atmosphere Monitoring Service (CAMS)
+      Atmosphere Data Store (ADS), bereitgestellt über <a href="https://open-meteo.com/">Open-Meteo.com</a>.
+    </p>
+    <p>
+      Datenschutz: Ihr Browser fragt die Dienste von Open-Meteo (Wetter, Ortssuche, Luftqualität) direkt ab, dabei wird Ihre IP-Adresse übertragen.
+      Diese App setzt keine Cookies und hat kein Tracking. Ergebnisse werden 15 Minuten in Ihrem Browser zwischengespeichert. Gemerkte Orte speichert nur Ihr Browser.
+      Ihren Standort fragt die App nur nach Klick auf „Mein Standort“ ab. Er wird auf etwa 1 km gerundet an Open-Meteo gesendet
+      und nicht dauerhaft gespeichert, nur im 15-Minuten-Zwischenspeicher.
+    </p>
+  </footer>
+</body>
+</html>

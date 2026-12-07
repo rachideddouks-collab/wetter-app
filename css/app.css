@@ -1,0 +1,600 @@
+/* Wetter-App – Gestaltung
+   Farben: Nachtblau #12355B (Kopf, Linien der Symbole), Akzent #0B5CAD (Knöpfe, Links, Fokus),
+   Hintergrund #F4F7FA, Karten #FFFFFF, Linie #D5DBE3, Text #1A1A1A, Text leise #4A5568,
+   Regen #1F6FC5. Schriftgrößen nur 14, 16, 20, 28, 56 px. */
+
+/* ---------- Grundlagen ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #1a1a1a;
+  background: #f4f7fa;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h2,
+h3 {
+  font-size: 20px;
+  line-height: 1.3;
+  color: #12355b;
+}
+
+a {
+  color: #0b5cad;
+}
+
+img {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Sichtbarer Fokus für Tastaturbedienung */
+:focus-visible {
+  outline: 3px solid #0b5cad;
+  outline-offset: 2px;
+}
+
+/* Nur für Screenreader sichtbar */
+.unsichtbar {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.rahmen {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.leise {
+  font-size: 14px;
+  color: #4a5568;
+}
+
+.status:empty {
+  display: none;
+}
+
+.status {
+  margin-top: 8px;
+}
+
+/* ---------- Kopf ---------- */
+
+.kopf {
+  background: #12355b;
+  color: #ffffff;
+  padding: 16px 0;
+}
+
+.kopf h1 {
+  font-size: 20px;
+}
+
+/* ---------- Karten ---------- */
+
+.inhalt {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.karte {
+  background: #ffffff;
+  border: 1px solid #d5dbe3;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.karte h3 {
+  margin-bottom: 8px;
+}
+
+/* ---------- Knöpfe und Eingabe ---------- */
+
+button {
+  min-height: 44px;
+  padding: 8px 16px;
+  font: inherit;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.knopf-haupt {
+  background: #0b5cad;
+  color: #ffffff;
+  border: 2px solid #0b5cad;
+  font-weight: 600;
+}
+
+.knopf-haupt:hover {
+  background: #094a8c;
+  border-color: #094a8c;
+}
+
+.knopf-rahmen {
+  color: #0b5cad;
+  background: #ffffff;
+  border: 1px solid #0b5cad;
+}
+
+.knopf-rahmen:hover {
+  background: #eef4fb;
+}
+
+/* ---------- Standort ---------- */
+
+.standort {
+  margin-top: 8px;
+}
+
+.knopf-standort {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.knopf-standort img {
+  width: 20px;
+  height: 20px;
+}
+
+#standort-erneut {
+  margin-top: 8px;
+}
+
+/* ---------- Favoriten ---------- */
+
+.ort-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+#merken {
+  flex: none;
+}
+
+.favoriten {
+  margin-top: 16px;
+}
+
+.favoritenliste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.favorit {
+  display: flex;
+  max-width: 100%;
+}
+
+.favorit-waehlen {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+  border-radius: 4px 0 0 4px;
+}
+
+.favorit-entfernen {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+/* ---------- Suche ---------- */
+
+.suchformular {
+  margin-top: 8px;
+}
+
+.suchzeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.suchzeile input {
+  flex: 1 1 12em;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  font: inherit;
+  color: #1a1a1a;
+  background: #ffffff;
+  border: 1px solid #6b7280;
+  border-radius: 4px;
+}
+
+.trefferliste {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.trefferliste li + li {
+  margin-top: 8px;
+}
+
+.treffer {
+  width: 100%;
+  text-align: left;
+  color: #1a1a1a;
+  background: #ffffff;
+  border: 1px solid #0b5cad;
+}
+
+.treffer:hover {
+  background: #eef4fb;
+}
+
+.starthinweis {
+  margin-top: 16px;
+  color: #4a5568;
+}
+
+/* ---------- Aktuelles Wetter ---------- */
+
+.ort-titel {
+  font-size: 28px;
+}
+
+.aktuell-kopf {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.aktuell-symbol {
+  flex: none;
+  width: 96px;
+  height: 96px;
+}
+
+.temperatur {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #12355b;
+}
+
+.zustand {
+  font-size: 20px;
+}
+
+.messwerte {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8em, 1fr));
+  gap: 8px 16px;
+  margin: 16px 0 8px;
+  padding-top: 16px;
+  border-top: 1px solid #d5dbe3;
+}
+
+.messwerte dt {
+  font-size: 14px;
+  color: #4a5568;
+}
+
+.messwerte dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* ---------- Was anziehen? ---------- */
+
+.kleidungsliste {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.kleidungstipp + .kleidungstipp {
+  margin-top: 4px;
+}
+
+/* ---------- Luft und Pollen ---------- */
+
+.luft-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.luft-index {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #12355b;
+}
+
+.luft-skala {
+  max-width: 360px;
+  margin-top: 8px;
+}
+
+.skala {
+  display: block;
+  width: 100%;
+  height: 14px;
+}
+
+.skala-marke {
+  fill: #1a1a1a;
+}
+
+.skala-rand {
+  fill: #ffffff;
+}
+
+.pollen-titel {
+  font-size: 16px;
+  color: #12355b;
+}
+
+.pollenliste {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+
+#pollen-hinweis {
+  margin: 4px 0 8px;
+}
+
+/* ---------- 24 Stunden: waagrechtes Band ---------- */
+
+.stundenband {
+  overflow-x: auto;
+  padding-bottom: 8px;
+  border-radius: 4px;
+}
+
+/* Temperaturkurve: Maße müssen zu .stunde passen (64 px breit, 4 px Abstand), siehe js/app.js */
+.kurve {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.kurve-flaeche {
+  fill: #eef4fb;
+}
+
+.kurve-linie {
+  fill: none;
+  stroke: #0b5cad;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.kurve-punkt {
+  fill: #0b5cad;
+}
+
+.kurve-null {
+  stroke: #8a97a6;
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.kurve-text {
+  font-size: 14px;
+  fill: #4a5568;
+}
+
+.stundenliste {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.stunde {
+  position: relative; /* hält unsichtbare Screenreader-Texte im Band */
+  flex: none;
+  width: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.stunde:first-child {
+  background: #eef4fb;
+}
+
+.stunde-zeit,
+.stunde-regen {
+  font-size: 14px;
+  color: #4a5568;
+}
+
+.stunde-symbol {
+  width: 32px;
+  height: 32px;
+}
+
+.stunde-temp {
+  font-weight: 700;
+  color: #12355b;
+}
+
+.regenbalken {
+  width: 40px;
+  height: 6px;
+}
+
+.balken-grund {
+  fill: #e1e6ec;
+}
+
+.balken-regen {
+  fill: #1f6fc5;
+}
+
+/* ---------- 7 Tage ---------- */
+
+.tageliste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tag {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.5em 40px minmax(0, 1fr) 13em 5em;
+  grid-template-areas:
+    "name symbol text temp regen"
+    ". . details details details";
+  align-items: center;
+  gap: 0 12px;
+  padding: 8px 0;
+  border-top: 1px solid #d5dbe3;
+}
+
+.tag:first-child {
+  border-top: 0;
+}
+
+.tag-name {
+  grid-area: name;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tag-symbol {
+  grid-area: symbol;
+  width: 40px;
+  height: 40px;
+}
+
+.tag-text {
+  grid-area: text;
+}
+
+.tag-temp {
+  grid-area: temp;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tag-tief,
+.tag-hoch {
+  flex: none;
+  width: 3em;
+}
+
+.tag-tief {
+  text-align: right;
+  color: #4a5568;
+}
+
+.tag-hoch {
+  font-weight: 700;
+  color: #12355b;
+}
+
+.spanne {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 6px;
+}
+
+.balken-spanne {
+  fill: #0b5cad;
+}
+
+.tag-regen {
+  grid-area: regen;
+  text-align: right;
+}
+
+.tag-details {
+  grid-area: details;
+}
+
+/* ---------- Fuß ---------- */
+
+.fuss {
+  padding-bottom: 32px;
+  font-size: 14px;
+  color: #4a5568;
+}
+
+.fuss p + p {
+  margin-top: 8px;
+}
+
+/* Tippfläche mindestens 24 px hoch */
+.fuss a {
+  display: inline-block;
+  padding: 3px 0;
+}
+
+/* ---------- Schmale Bildschirme ---------- */
+
+@media (max-width: 560px) {
+  .karte {
+    padding: 12px;
+  }
+
+  .aktuell-symbol {
+    width: 72px;
+    height: 72px;
+  }
+
+  .tag {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "symbol name regen"
+      "symbol text text"
+      "temp temp temp"
+      "details details details";
+    gap: 2px 12px;
+  }
+
+  .tag-tief {
+    text-align: left;
+  }
+}
