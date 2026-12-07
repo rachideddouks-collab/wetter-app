@@ -166,6 +166,56 @@ button {
   margin-top: 8px;
 }
 
+/* ---------- Weltkarte ---------- */
+
+.weltkarte-bereich summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #12355b;
+  cursor: pointer;
+}
+
+.weltkarte-bereich[open] summary {
+  margin-bottom: 8px;
+}
+
+.weltkarte {
+  margin-top: 8px;
+  border: 1px solid #d5dbe3;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.weltkarte-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+}
+
+.weltkarte-meer {
+  fill: #e4ecf7;
+}
+
+.weltkarte-land {
+  fill: #e1e6ec;
+  stroke: #12355b;
+  stroke-width: 0.75;
+}
+
+.karte-marke {
+  fill: #0b5cad;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+#karte-koordinaten {
+  margin-top: 4px;
+}
+
 /* ---------- Favoriten ---------- */
 
 .ort-zeile {

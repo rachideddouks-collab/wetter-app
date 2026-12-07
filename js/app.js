@@ -649,8 +649,8 @@
     aktuellerOrt = ort;
     ortTitel.textContent = ortBeschriftung(ort);
     var koordinaten = document.getElementById("ort-koordinaten");
-    koordinaten.textContent = ort.istStandort ? "ca. " + koordinatenText(ort.latitude, ort.longitude) : "";
-    koordinaten.hidden = !ort.istStandort;
+    koordinaten.textContent = ort.nurKoordinaten ? "ca. " + koordinatenText(ort.latitude, ort.longitude) : "";
+    koordinaten.hidden = !ort.nurKoordinaten;
     merkstatus.textContent = "";
     aktualisiereMerken();
     ortsbereich.hidden = false;
@@ -713,7 +713,7 @@
   function aktualisiereMerken() {
     if (!aktuellerOrt) return;
     // „Ihr Standort“ lässt sich nicht merken
-    merkKnopf.hidden = !!aktuellerOrt.istStandort;
+    merkKnopf.hidden = !!aktuellerOrt.nurKoordinaten;
     var gemerkt = istFavorit(aktuellerOrt);
     merkKnopf.setAttribute("aria-pressed", gemerkt ? "true" : "false");
     merkKnopf.textContent = gemerkt ? "★ Gemerkt" : "☆ Merken";
@@ -817,7 +817,7 @@
         // Sofort auf 2 Nachkommastellen (ca. 1 km) runden; genauer wird nichts verwendet
         var lat = Math.round(position.coords.latitude * 100) / 100;
         var lon = Math.round(position.coords.longitude * 100) / 100;
-        ortWaehlen({ name: "Ihr Standort", latitude: lat, longitude: lon, istStandort: true });
+        ortWaehlen({ name: "Ihr Standort", latitude: lat, longitude: lon, nurKoordinaten: true });
       },
       standortFehler,
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 10 * 60 * 1000 }
@@ -829,6 +829,59 @@
     standortKnopf.hidden = false;
     standortKnopf.addEventListener("click", standortAbfragen);
     standortErneut.addEventListener("click", standortAbfragen);
+  }
+
+  /* ---------- 8. Weltkarte (Klick oder Pfeiltasten) ---------- */
+
+  var weltkarte = document.getElementById("weltkarte");
+  if (weltkarte) {
+    var karteSvg = weltkarte.querySelector("svg");
+    var marke = document.getElementById("karte-marke");
+    var karteKoordinaten = document.getElementById("karte-koordinaten");
+    // Sichtbarer Ausschnitt laut viewBox: 85° N bis 60° S
+    var KARTE_NORD = 85, KARTE_SUED = -60;
+    var markeLat = 50, markeLon = 10;
+
+    function setzeMarke(lat, lon) {
+      markeLat = Math.min(Math.max(lat, KARTE_SUED), KARTE_NORD);
+      markeLon = ((lon + 540) % 360) - 180; // über den Kartenrand hinaus: auf der anderen Seite weiter
+      if (markeLon === -180 && lon > 0) markeLon = 180;
+      marke.setAttribute("cx", markeLon);
+      marke.setAttribute("cy", -markeLat);
+      karteKoordinaten.textContent = "Markierung: " + koordinatenText(markeLat, markeLon);
+    }
+
+    function punktWaehlen() {
+      ortWaehlen({
+        name: "Gewählter Punkt",
+        latitude: Math.round(markeLat * 100) / 100,
+        longitude: Math.round(markeLon * 100) / 100,
+        nurKoordinaten: true
+      });
+    }
+
+    karteSvg.addEventListener("click", function (ereignis) {
+      var rahmen = karteSvg.getBoundingClientRect();
+      var lon = -180 + (ereignis.clientX - rahmen.left) / rahmen.width * 360;
+      var lat = KARTE_NORD - (ereignis.clientY - rahmen.top) / rahmen.height * (KARTE_NORD - KARTE_SUED);
+      setzeMarke(lat, lon);
+      punktWaehlen();
+    });
+
+    var PFEILE = { ArrowUp: [1, 0], ArrowDown: [-1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    weltkarte.addEventListener("keydown", function (ereignis) {
+      var richtung = PFEILE[ereignis.key];
+      if (richtung) {
+        ereignis.preventDefault(); // Seite nicht scrollen
+        var schritt = ereignis.shiftKey ? 1 : 5;
+        setzeMarke(markeLat + richtung[0] * schritt, markeLon + richtung[1] * schritt);
+      } else if (ereignis.key === "Enter") {
+        ereignis.preventDefault();
+        punktWaehlen();
+      }
+    });
+
+    setzeMarke(markeLat, markeLon);
   }
 
   formular.addEventListener("submit", function (ereignis) {
